@@ -4,8 +4,7 @@ import { ClassifiedAdSchema } from '@/types';
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData();
-    const image = formData.get('image') as string; // We expect base64 string from client
+    const { image } = await req.json();
 
     if (!image) {
       return NextResponse.json({ error: 'No image data provided' }, { status: 400 });
