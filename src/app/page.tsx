@@ -54,9 +54,10 @@ export default function Home() {
         const result = await response.json();
         throw new Error(result.error || 'Failed to save data');
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Save error:', error);
-      alert(`Error saving: ${error.message}`);
+      const message = error instanceof Error ? error.message : 'Unknown error occurred';
+      alert(`Error saving: ${message}`);
     } finally {
       setIsSaving(false);
     }

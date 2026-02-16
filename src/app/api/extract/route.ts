@@ -41,10 +41,11 @@ export async function POST(req: NextRequest) {
     const validatedData = ClassifiedAdSchema.partial().parse(rawData);
 
     return NextResponse.json({ data: validatedData });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Extraction error:', error);
+    const message = error instanceof Error ? error.message : 'Failed to extract data';
     return NextResponse.json(
-      { error: error.message || 'Failed to extract data' },
+      { error: message },
       { status: 500 }
     );
   }

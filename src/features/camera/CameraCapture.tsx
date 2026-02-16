@@ -31,11 +31,6 @@ export const CameraCapture: React.FC<CameraCaptureProps> = ({ onImageCaptured, i
     fileInputRef.current?.click();
   };
 
-  const resetCapture = () => {
-    setPreview(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
-
   return (
     <div className="flex flex-col items-center justify-center w-full space-y-4">
       <input
