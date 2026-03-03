@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { sheets, GOOGLE_SHEET_ID } from '@/lib/sheets';
+import { sheets, GOOGLE_SHEET_ID, ensureSheetFormatted } from '@/lib/sheets';
 import { ClassifiedAd } from '@/types';
 
 export async function POST(req: NextRequest) {
@@ -10,23 +10,46 @@ export async function POST(req: NextRequest) {
       throw new Error('GOOGLE_SHEET_ID is not configured');
     }
 
-    // Prepare row data based on the schema
+    // Ensure headers and formatting exist
+    await ensureSheetFormatted(GOOGLE_SHEET_ID);
+
+    // Format timestamp to a human-readable local string (e.g., "Feb 20, 2026, 6:00 PM")
+    const formattedTimestamp = data.timestamp 
+      ? new Date(data.timestamp).toLocaleString('en-IN', { 
+          dateStyle: 'medium', 
+          timeStyle: 'short' 
+        })
+      : new Date().toLocaleString('en-IN', { 
+          dateStyle: 'medium', 
+          timeStyle: 'short' 
+        });
+
+    // Format metadata into a human-readable string (e.g., "Key1: Value1 | Key2: Value2")
+    const formattedMetadata = data.metadata 
+      ? Object.entries(data.metadata)
+          .map(([key, value]) => `${key}: ${value}`)
+          .join(' | ')
+      : 'None';
+
+    // Prepare row data based on the schema, ensuring all fields are present
     const row = [
-      data.timestamp,
-      data.category,
-      data.title,
-      data.price,
-      data.location,
-      data.contact_phone,
-      data.contact_email,
-      data.description,
-      data.id,
-      JSON.stringify(data.metadata),
+      formattedTimestamp,
+      data.category || 'Unknown',
+      data.title || 'Untitled',
+      data.price || 'N/A',
+      data.location || 'Unknown',
+      data.contact_phone || 'N/A',
+      data.contact_email || 'N/A',
+      data.description || '',
+      data.id || '',
+      formattedMetadata,
     ];
+
+    console.log('Appending row to Google Sheets:', row);
 
     await sheets.spreadsheets.values.append({
       spreadsheetId: GOOGLE_SHEET_ID,
-      range: 'Sheet1!A:J', // Adjust sheet name if necessary
+      range: 'Sheet1!A:J',
       valueInputOption: 'USER_ENTERED',
       requestBody: {
         values: [row],

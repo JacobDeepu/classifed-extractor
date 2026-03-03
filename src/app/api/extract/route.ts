@@ -1,52 +1,52 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { genAI, GEMINI_MODEL, EXTRACTION_PROMPT } from '@/lib/gemini';
-import { ClassifiedAdSchema } from '@/types';
+import { NextRequest, NextResponse } from "next/server";
+import { genAI, GEMINI_MODEL, EXTRACTION_PROMPT } from "@/lib/gemini";
+import { AdsListSchema } from "@/types";
 
 export async function POST(req: NextRequest) {
   try {
     const { image } = await req.json();
 
     if (!image) {
-      return NextResponse.json({ error: 'No image data provided' }, { status: 400 });
+      return NextResponse.json(
+        { error: "No image data provided" },
+        { status: 400 },
+      );
     }
 
-    // Remove data:image/jpeg;base64, prefix if present
-    const base64Data = image.includes(',') ? image.split(',')[1] : image;
+    const base64Data = image.includes(",") ? image.split(",")[1] : image;
 
     const result = await genAI.models.generateContent({
       model: GEMINI_MODEL,
       contents: [
         {
-          role: 'user',
-          parts: [
-            { text: EXTRACTION_PROMPT },
-            {
-              inlineData: {
-                data: base64Data,
-                mimeType: 'image/jpeg',
-              },
-            },
-          ],
+          inlineData: {
+            data: base64Data,
+            mimeType: "image/jpeg",
+          },
         },
+        { text: EXTRACTION_PROMPT },
       ],
       config: {
-        responseMimeType: 'application/json',
+        responseMimeType: "application/json",
       },
     });
 
-    const responseText = result.response.text();
+    const responseText = result.text;
+
+    if (!responseText) {
+      throw new Error("No text generated from AI");
+    }
+
     const rawData = JSON.parse(responseText);
 
-    // Validate with Zod
-    const validatedData = ClassifiedAdSchema.partial().parse(rawData);
+    // Validate the list of ads
+    const validatedData = AdsListSchema.parse(rawData);
 
-    return NextResponse.json({ data: validatedData });
+    return NextResponse.json({ data: validatedData.ads });
   } catch (error) {
-    console.error('Extraction error:', error);
-    const message = error instanceof Error ? error.message : 'Failed to extract data';
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
-    );
+    console.error("Extraction error:", error);
+    const message =
+      error instanceof Error ? error.message : "Failed to extract data";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
