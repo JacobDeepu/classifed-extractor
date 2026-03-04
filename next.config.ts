@@ -15,7 +15,6 @@ const nextConfig: NextConfig = {
   // Allow development access from your mobile device IP
   allowedDevOrigins: allowedOrigins,
   // Silence Turbopack/Webpack conflict (Next.js 16+)
-  // @ts-expect-error - turbopack is a top-level option in Next.js 16
   turbopack: {},
 };
 
