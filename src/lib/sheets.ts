@@ -67,7 +67,7 @@ export async function ensureSheetFormatted(spreadsheetId: string) {
                 cell: {
                   userEnteredFormat: {
                     backgroundColor: { red: 0.31, green: 0.27, blue: 0.90 }, // Indigo
-                    textFormat: { color: { red: 1, green: 1, blue: 1 }, bold: true, fontSize: 10 },
+                    textFormat: { foregroundColor: { red: 1, green: 1, blue: 1 }, bold: true, fontSize: 10 },
                     horizontalAlignment: 'CENTER',
                   }
                 },
